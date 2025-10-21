@@ -21,6 +21,8 @@
 
 #include "sunton_esp32_8048s050c.h"
 
+#include <esp_log.h>
+
 const esp_lcd_rgb_panel_config_t panel_config = {
     .data_width = 16,
 #if CONFIG_SUNTON_ESP32_DOUBLE_FB
@@ -253,7 +255,6 @@ static void touchpad_read(lv_indev_t *indev, lv_indev_data_t *data)
     uint8_t touchpad_cnt = 0;
 
     esp_lcd_touch_read_data(tp);
-
     bool touchpad_pressed = esp_lcd_touch_get_coordinates(tp, &touchpad_x, &touchpad_y, NULL, &touchpad_cnt, 1);
     if (touchpad_pressed && touchpad_cnt > 0)
     {
@@ -312,10 +313,11 @@ static esp_lcd_touch_handle_t touch_init(i2c_master_bus_handle_t i2c_master)
     return touch_handle;
 }
 
-void sunton_esp32s3_touch_init(i2c_master_bus_handle_t i2c_master)
+lv_indev_t * sunton_esp32s3_touch_init(i2c_master_bus_handle_t i2c_master)
 {
     indev_touchpad = lv_indev_create();
     lv_indev_set_type(indev_touchpad, LV_INDEV_TYPE_POINTER);
     lv_indev_set_user_data(indev_touchpad, touch_init(i2c_master));
     lv_indev_set_read_cb(indev_touchpad, touchpad_read);
+    return indev_touchpad;
 }
